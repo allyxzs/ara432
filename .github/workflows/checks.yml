@@ -1,0 +1,18 @@
+name: Regressa CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar pacote
+        run: python -m pip install -e .
+      - name: Verificar sintaxe
+        run: python -m compileall -q ara432 tests examples
+      - name: Testes de análise
+        run: python -m unittest discover -s tests -v
+      - name: Exemplo reproduzível
+        run: python examples/demo.py

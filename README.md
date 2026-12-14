@@ -6,16 +6,16 @@
   <p><a href="#primeiros-passos">Primeiros passos</a> · <a href="#como-ele-pensa">Como funciona</a> · <a href="#saídas-e-ci">Relatórios e CI</a></p>
 </div>
 
+<div align="center">
+  <img src="assets/scan-demo.gif" alt="Animação ilustrativa do plano de regressão sendo exibido" width="960" />
+  <br /><sub>Animação ilustrativa baseada no relatório do exemplo reproduzível.</sub>
+</div>
+
 ---
 
 ## O que é o Regressa?
 
 **ARA 432 — Regressa** é um agente local de apoio a testes. Ele cruza o tamanho e o tipo da mudança com indícios no diff, símbolos Python alterados e nomes de testes já existentes. Entrega um plano ordenado por prioridade em vez de prometer que uma alteração está segura.
-
-<div align="center">
-  <img src="assets/scan-demo.gif" alt="Animação ilustrativa do plano de regressão sendo exibido" width="960" />
-  <br /><sub>Animação ilustrativa baseada no relatório do exemplo reproduzível.</sub>
-</div>
 
 <div align="center"><img src="assets/terminal-preview.png" alt="Prévia ilustrativa do relatório no terminal" width="960" /></div>
 
@@ -59,6 +59,8 @@ ara432 scan . --mode range --base main --head feature/minha-branch
 
 ## Como ele pensa
 
+<div align="center"><img src="assets/grafico.svg" alt="Diagrama: git diff, análise e plano de testes" width="960" /></div>
+
 ```mermaid
 flowchart LR
   A[Git diff] --> B[Arquivos e hunks]
@@ -86,7 +88,11 @@ python -m unittest discover -s tests -v
 python -m compileall -q ara432 tests
 ```
 
-O workflow do GitHub executa essas verificações em push e pull request. Os testes criam repositórios temporários para cobrir alterações locais, staged, comparação entre commits, arquivos com espaços e repositórios ainda sem commit.
+O workflow do GitHub (`.github/workflows/ci.yml`, em `ubuntu-24.04`) executa essas verificações — mais a instalação editável e o exemplo reproduzível — em push e pull request. Os testes criam repositórios temporários para cobrir alterações locais, staged, comparação entre commits, arquivos com espaços e repositórios ainda sem commit.
+
+## Privacidade
+
+O Regressa roda **100% local**: não pede chave de API, não faz chamadas de rede e não envia seu código para nenhum serviço. Ele apenas executa comandos `git` no repositório indicado e lê os arquivos Python alterados para mapear símbolos via `ast`. O relatório não inclui trechos do código — só caminhos, prioridades, razões e nomes de símbolos e testes próximos (revise mesmo assim antes de compartilhar, pois nomes podem ser sensíveis).
 
 ## Limites
 
@@ -94,5 +100,24 @@ O workflow do GitHub executa essas verificações em push e pull request. Os tes
 - O agente não lê a semântica de JavaScript, Go ou outras linguagens em AST nesta versão; nesses casos usa extensão, diff e nomes de arquivos.
 - Os símbolos Python são mapeados a partir do arquivo atual no workspace; em comparação histórica, podem divergir do conteúdo do ref analisado.
 - O relatório não inclui trechos do código alterado. Ainda assim, nomes de caminhos e símbolos podem ser sensíveis; revise antes de compartilhar.
+
+## Estrutura
+
+```text
+ara432/
+├── ara432/            # pacote Python (CLI + analisador, zero dependências)
+│   ├── cli.py         # comando `ara432 scan`
+│   └── analyzer.py    # leitura do diff, pontuação e relatórios
+├── tests/             # testes unitários (unittest)
+├── examples/          # exemplo reproduzível e relatório de amostra
+├── assets/            # logo, GIF, print e diagrama
+└── .github/workflows/ # CI (ci.yml)
+```
+
+Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md).
+
+## Licença
+
+[MIT](LICENSE) © [allyxzs](https://github.com/allyxzs)
 
 <div align="center"><sub>Feito por <a href="https://github.com/allyxzs">allyxzs</a> · ARA 432 · MIT</sub></div>

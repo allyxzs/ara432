@@ -4,3 +4,10 @@ __pycache__/
 .venv/
 .pytest_cache/
 .DS_Store
+
+# Saídas geradas pelos exemplos do README
+plano-regressao.md
+plano-regressao.json
+report.json
+build/
+dist/
